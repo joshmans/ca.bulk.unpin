@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "ca.bulk.unpin">
 <!ENTITY author    "joshmans">
-<!ENTITY version   "2026.09.25">
+<!ENTITY version   "2026.12.18">
 <!ENTITY launch    "Apps">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/joshmans/ca.bulk.unpin/main/ca.bulk.unpin.plg">
 ]>
@@ -10,6 +10,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="thumb-tack" min="6.9.0">
 
 <CHANGES>
+###2026.12.18
+- The controls now come back after Community Applications updates. The plugin used to add its script to Community Applications' own Apps.page when it was installed, and every update of Community Applications rewrote that file and removed it, so the Hide Installed and Unpin Installed Apps controls disappeared until the plugin was reinstalled. The script is now loaded through Unraid's own page hook, the one Modern App Store uses, and only on the Apps page, so nothing in Community Applications' files is edited. Installing this version also removes the old line from Apps.page.
+
 ###2026.09.25
 - The Plugins page now shows a push-pin icon for this plugin. No other change.
 
@@ -302,10 +305,25 @@ cat << 'EOF' > /usr/local/emhttp/plugins/ca.bulk.unpin/inject.js
 })();
 EOF
 
-# Inject JS script tag reference into CA's main view page
-if ! grep -q "ca.bulk.unpin/inject.js" /usr/local/emhttp/plugins/community.applications/Apps.page 2>/dev/null; then
-    echo '<script src="/plugins/ca.bulk.unpin/inject.js"></script>' >> /usr/local/emhttp/plugins/community.applications/Apps.page
-fi
+# Load inject.js through Unraid's page hook rather than by editing Community
+# Applications' Apps.page, which every update of Community Applications rewrites.
+# A "Buttons" page is run for every page of the webGUI, so it only emits the
+# script tag on the Apps page.
+cat << 'EOF' > /usr/local/emhttp/plugins/ca.bulk.unpin/BulkUnpinLoader.page
+Menu="Buttons:99"
+Link="nav-user"
+---
+<?php
+$bu_path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+if (strpos($bu_path, '/Apps') === 0) {
+    $bu_js = '/usr/local/emhttp/plugins/ca.bulk.unpin/inject.js';
+    echo "<script src='/plugins/ca.bulk.unpin/inject.js?v=" . (@filemtime($bu_js) ?: time()) . "'></script>\n";
+}
+?>
+EOF
+
+# Earlier versions added the script tag to Apps.page; take it out so the script does not load twice.
+sed -i '/ca.bulk.unpin\/inject.js/d' /usr/local/emhttp/plugins/community.applications/Apps.page 2>/dev/null
 
 echo "----------------------------------------------------"
 echo " ca.bulk.unpin has been successfully installed."
