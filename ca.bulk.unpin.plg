@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "ca.bulk.unpin">
 <!ENTITY author    "joshmans">
-<!ENTITY version   "2026.12.18">
+<!ENTITY version   "2026.12.28">
 <!ENTITY launch    "Apps">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/joshmans/ca.bulk.unpin/main/ca.bulk.unpin.plg">
 ]>
@@ -10,6 +10,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="thumb-tack" min="6.9.0">
 
 <CHANGES>
+###2026.12.28
+- The Plugins page now shows the plugin as CA Bulk Unpin instead of ca.bulk.unpin.
+
 ###2026.12.18
 - The controls now come back after Community Applications updates. The plugin used to add its script to Community Applications' own Apps.page when it was installed, and every update of Community Applications rewrote that file and removed it, so the Hide Installed and Unpin Installed Apps controls disappeared until the plugin was reinstalled. The script is now loaded through Unraid's own page hook, the one Modern App Store uses, and only on the Apps page, so nothing in Community Applications' files is edited. Installing this version also removes the old line from Apps.page.
 
@@ -328,6 +331,14 @@ sed -i '/ca.bulk.unpin\/inject.js/d' /usr/local/emhttp/plugins/community.applica
 echo "----------------------------------------------------"
 echo " ca.bulk.unpin has been successfully installed."
 echo "----------------------------------------------------"
+]]></INLINE>
+</FILE>
+
+<FILE Name="/usr/local/emhttp/plugins/&name;/README.md">
+<INLINE><![CDATA[
+**CA Bulk Unpin**
+
+Bulk cleanup controls for the Pinned Apps view in Community Applications.
 ]]></INLINE>
 </FILE>
 
